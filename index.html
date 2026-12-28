@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07090e" />
+  <title>QUANT | Trading Journal</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="config.js"></script>
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-decoration"></div>
+
+    <div class="auth-card">
+      <div class="brand-mark">Q<span>.</span></div>
+
+      <p class="eyebrow">PRIVATE TRADING WORKSPACE</p>
+      <h1>QUANT <span>JOURNAL</span></h1>
+      <p class="muted auth-subtitle">Your trades. Your data. Your edge.</p>
+
+      <form id="loginForm" class="stack-form">
+
+        <label>
+          Email address
+          <input
+            id="loginEmail"
+            type="email"
+            autocomplete="username"
+            placeholder="Your login email"
+            required
+          >
+        </label>
+
+        <label>
+          Password
+          <span class="password-wrap">
+            <input
+              id="loginPassword"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Your password"
+              required
+            >
+            <button type="button" id="togglePassword" class="icon-button">
+              SHOW
+            </button>
+          </span>
+        </label>
+
+        <button class="primary-button full" type="submit">
+          SIGN IN <span>→</span>
+        </button>
+
+        <p id="authMessage" class="form-message" aria-live="polite"></p>
+
+      </form>
+
+      <p class="auth-foot">PERSONAL ACCOUNT · SECURE SIGN-IN</p>
+    </div>
+  </section>
+
+
+  <!-- MAIN APPLICATION -->
+  <div id="appScreen" class="app-shell hidden">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar">
+
+      <div class="brand">
+        <div class="brand-mark small">Q<span>.</span></div>
+
+        <div>
+          <strong>QUANT</strong>
+          <small>TRADING JOURNAL</small>
+        </div>
+      </div>
+
+      <div class="side-label">WORKSPACE</div>
+
+      <nav class="side-nav">
+
+        <button class="nav-link active" data-page="dashboard">
+          <span>◫</span> Dashboard
+        </button>
+
+        <button class="nav-link" data-page="journal">
+          <span>▤</span> Trade Journal
+        </button>
+
+        <button class="nav-link" data-page="calendar">
+          <span>▦</span> Calendar
+        </button>
+
+        <button class="nav-link" data-page="investments">
+          <span>◈</span> Investments
+        </button>
+
+        <button class="nav-link" data-page="capital">
+          <span>₹</span> Capital
+        </button>
+
+        <button class="nav-link" data-page="analytics">
+          <span>⌁</span> Analytics
+        </button>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+
+        <div class="privacy-note">
+          <span class="status-dot"></span>
+
+          <div>
+            <b>PRIVATE MODE</b>
+            <small>Your account only</small>
+          </div>
+        </div>
+
+        <button id="logoutBtn" class="nav-link logout-link">
+          <span>↪</span> Log out
+        </button>
+
+      </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-area">
+
+      <!-- TOP BAR -->
+      <header class="topbar">
+
+        <div class="topbar-left">
+
+          <button id="menuBtn" class="icon-button menu-button">
+            ☰
+          </button>
+
+          <div>
+            <p class="eyebrow">TRADING WORKSPACE</p>
+            <h2 id="pageTitle">Dashboard</h2>
+          </div>
+
+        </div>
+
+        <div class="topbar-right">
+
+          <div class="clock-box">
+            <b id="liveClock">--:--:--</b>
+            <small id="liveDate">---</small>
+          </div>
+
+          <button id="refreshBtn" class="secondary-button">
+            ↻ <span>Refresh</span>
+          </button>
+
+          <button
+            id="topLogoutBtn"
+            class="icon-button top-logout"
+            title="Log out"
+          >
+            ↪
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- DASHBOARD -->
+      <section id="page-dashboard" class="page active-page">
+
+        <div class="welcome-row">
+
+          <div>
+            <p class="eyebrow">PERFORMANCE OVERVIEW</p>
+            <h1>Trading <span>Dashboard</span></h1>
+            <p class="muted">
+              Track your execution, risk and consistency.
+            </p>
+          </div>
+
+          <button id="addTradeTop" class="primary-button">
+            ＋ Add trade
+          </button>
+
+        </div>
+
+
+        <!-- STATISTICS -->
+        <div class="stats-grid">
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>TOTAL TRADES</span>
+              <i class="stat-icon blue">▤</i>
+            </div>
+            <strong id="statTrades">0</strong>
+            <small>All recorded trades</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>NET P&amp;L</span>
+              <i class="stat-icon green">₹</i>
+            </div>
+            <strong id="statPnl">₹0.00</strong>
+            <small>Closed trades after charges</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>WIN RATE</span>
+              <i class="stat-icon yellow">％</i>
+            </div>
+            <strong id="statWinRate">0%</strong>
+            <small>Winning closed trades</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>QUANTITY TRADED</span>
+              <i class="stat-icon pink">◉</i>
+            </div>
+            <strong id="statQuantity">0</strong>
+            <small>Combined quantity</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>OPEN TRADES</span>
+              <i class="stat-icon blue">◷</i>
+            </div>
+            <strong id="statOpen">0</strong>
+            <small>Currently active positions</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>WINS / LOSSES</span>
+              <i class="stat-icon green">↗</i>
+            </div>
+            <strong id="statWins">0 / 0</strong>
+            <small>Closed trades</small>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-head">
+              <span>AVAILABLE CAPITAL</span>
+              <i class="stat-icon yellow">₹</i>
+            </div>
+            <strong id="statCapital">₹0</strong>
+            <small>Deposits − withdrawals + realised P&amp;L</small>
+          </article>
+
+        </div>
+
+
+        <!-- CHARTS -->
+        <div class="chart-grid">
+
+          <article class="panel">
+
+            <div class="panel-heading">
+              <div>
+                <h3>Equity curve</h3>
+                <p class="muted">Cumulative realised P&amp;L</p>
+              </div>
+
+              <span class="panel-tag">PERFORMANCE</span>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="equityChart"></canvas>
+            </div>
+
+          </article>
+
+
+          <article class="panel">
+
+            <div class="panel-heading">
+              <div>
+                <h3>Trade distribution</h3>
+                <p class="muted">Wins, losses and breakeven</p>
+              </div>
+            </div>
+
+            <div class="chart-wrap donut-wrap">
+              <canvas id="distributionChart"></canvas>
+            </div>
+
+            <div id="distributionLegend" class="legend-row"></div>
+
+          </article>
+
+        </div>
+
+
+        <!-- RECENT TRADES -->
+        <article class="panel">
+
+          <div class="panel-heading">
+
+            <div>
+              <h3>Recent trades</h3>
+              <p class="muted">Your latest recorded activity</p>
+            </div>
+
+            <button class="text-button" data-goto="journal">
+              View journal →
+            </button>
+
+          </div>
+
+          <div class="table-scroll">
+            <table>
+
+              <thead>
+                <tr>
+                  <th>INSTRUMENT</th>
+                  <th>TYPE</th>
+                  <th>ENTRY</th>
+                  <th>EXIT</th>
+                  <th>NET P&amp;L</th>
+                  <th>STATUS</th>
+                </tr>
+              </thead>
+
+              <tbody id="recentTable"></tbody>
+
+            </table>
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- TRADE JOURNAL -->
+      <section id="page-journal" class="page">
+
+        <div class="page-intro">
+
+          <div>
+            <p class="eyebrow">TRADE HISTORY</p>
+            <h1>Trade <span>Journal</span></h1>
+            <p class="muted">
+              Search, review, edit or delete any recorded trade.
+            </p>
+          </div>
+
+          <button id="addTradeBtn" class="primary-button">
+            ＋ Add trade
+          </button>
+
+        </div>
+
+
+        <div class="toolbar">
+
+          <input
+            id="journalSearch"
+            type="search"
+            placeholder="Search instrument or strategy…"
+          >
+
+          <select id="journalFilter">
+            <option value="all">All statuses</option>
+            <option value="open">Open</option>
+            <option value="closed">Closed</option>
+          </select>
+
+          <select id="journalCategory">
+            <option value="all">All categories</option>
+            <option value="Scalping">Scalping</option>
+            <option value="Intraday">Intraday</option>
+            <option value="Swing">Swing</option>
+            <option value="Investment">Investment</option>
+          </select>
+
+        </div>
+
+
+        <article class="panel">
+
+          <div class="table-scroll">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>DATE</th>
+                  <th>INSTRUMENT</th>
+                  <th>CATEGORY</th>
+                  <th>SIDE</th>
+                  <th>QTY</th>
+                  <th>ENTRY</th>
+                  <th>EXIT</th>
+                  <th>NET P&amp;L</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+
+              <tbody id="journalTable"></tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- CALENDAR -->
+      <section id="page-calendar" class="page">
+
+        <div class="page-intro">
+
+          <div>
+            <p class="eyebrow">ACTIVITY HISTORY</p>
+            <h1>Trading <span>Calendar</span></h1>
+            <p class="muted">
+              Select a date to inspect that day's records.
+            </p>
+          </div>
+
+        </div>
+
+
+        <article class="panel calendar-panel">
+
+          <div class="calendar-head">
+
+            <button id="prevMonth" class="secondary-button">
+              ←
+            </button>
+
+            <h3 id="calendarMonth">Month Year</h3>
+
+            <button id="nextMonth" class="secondary-button">
+              →
+            </button>
+
+          </div>
+
+
+          <div class="calendar-weekdays">
+            <span>Sun</span>
+            <span>Mon</span>
+            <span>Tue</span>
+            <span>Wed</span>
+            <span>Thu</span>
+            <span>Fri</span>
+            <span>Sat</span>
+          </div>
+
+          <div id="calendarGrid" class="calendar-grid"></div>
+
+        </article>
+
+
+        <article class="panel day-panel">
+
+          <div class="panel-heading">
+
+            <div>
+              <h3 id="selectedDateTitle">Select a date</h3>
+              <p id="selectedDateSummary" class="muted">
+                Daily trading records will appear here.
+              </p>
+            </div>
+
+          </div>
+
+          <div id="dayRecords"></div>
+
+        </article>
+
+      </section>
+
+
+      <!-- INVESTMENTS -->
+      <section id="page-investments" class="page">
+
+        <div class="page-intro">
+
+          <div>
+            <p class="eyebrow">LONGER-TERM POSITIONS</p>
+            <h1>Investment <span>Book</span></h1>
+            <p class="muted">
+              Track delivery and longer-term investments separately.
+            </p>
+          </div>
+
+          <button id="addInvestmentBtn" class="primary-button">
+            ＋ Add investment
+          </button>
+
+        </div>
+
+
+        <article class="panel">
+
+          <div class="table-scroll">
+
+            <table>
+
+              <thead>
+                <tr>
+                  <th>DATE</th>
+                  <th>INSTRUMENT</th>
+                  <th>BUY / SELL</th>
+                  <th>QUANTITY</th>
+                  <th>ENTRY</th>
+                  <th>EXIT</th>
+                  <th>NET P&amp;L</th>
+                  <th>STATUS</th>
+                  <th>ACTIONS</th>
+                </tr>
+              </thead>
+
+              <tbody id="investmentTable"></tbody>
+
+            </table>
+
+          </div>
+
+        </article>
+
+      </section>
+
+
+      <!-- CAPITAL MANAGEMENT -->
+      <section id="page-capital" class="page">
+
+        <div class="page-intro">
+
+          <div>
+            <p class="eyebrow">ACCOUNT FUND FLOW</p>
+            <h1>Capital <span>Management</span></h1>
+            <p class="muted">
+              Record deposits and withdrawals as your capital changes.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="capital-summary">
+
+          <article class="stat-card">
+            <small>AVAILABLE CAPITAL</small>
+            <strong id="capitalAvailable">₹0.00</strong>
+          </article>
+
+          <article class="stat-card">
+            <small>TOTAL DEPOSITS</small>
+            <strong id="capitalDeposits">₹0.00</strong>
+          </article>
+
+          <article class="stat-card">
+            <small>TOTAL WITHDRAWALS</small>
+            <strong id="capitalWithdrawals">₹0.00</strong>
+          </article>
+
+        </div>
+
+
+        <div class="two-col">
+
+          <article class="panel">
+
+            <div class="panel-heading">
+              <h3>Add capital movement</h3>
+            </div>
+
+            <form id="capitalForm" class="stack-form">
+
+              <label>
+                Transaction type
+                <select id="capitalType" required>
+                  <option value="deposit">Deposit</option>
+                  <option value="withdrawal">Withdrawal</option>
+                </select>
+              </label>
+
+              <label>
+                Amount (₹)
+                <input
+                  id="capitalAmount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                >
+              </label>
+
+              <label>
+                Date
+                <input id="capitalDate" type="date" required>
+              </label>
+
+              <label>
+                Description
+                <input
+                  id="capitalDescription"
+                  type="text"
+                  placeholder="Optional note"
+                >
+              </label>
+
+              <button class="primary-button" type="submit">
+                Save transaction
+              </button>
+
+              <p id="capitalMessage" class="form-message"></p>
+
+            </form>
+
+          </article>
+
+
+          <article class="panel">
+
+            <div class="panel-heading">
+              <h3>Capital transactions</h3>
+            </div>
+
+            <div class="table-scroll">
+
+              <table>
+
+                <thead>
+                  <tr>
+                    <th>DATE</th>
+                    <th>TYPE</th>
+                    <th>AMOUNT</th>
+                    <th>DESCRIPTION</th>
+                    <th></th>
+                  </tr>
+                </thead>
+
+                <tbody id="capitalTable"></tbody>
+
+              </table>
+
+            </div>
+
+          </article>
+
+        </div>
+
+      </section>
+
+
+      <!-- ANALYTICS -->
+      <section id="page-analytics" class="page">
+
+        <div class="page-intro">
+
+          <div>
+            <p class="eyebrow">PERFORMANCE REVIEW</p>
+            <h1>Trading <span>Analytics</span></h1>
+            <p class="muted">
+              Measure outcomes and identify execution patterns.
+            </p>
+          </div>
+
+        </div>
+
+
+        <div class="stats-grid compact-stats">
+
+          <article class="stat-card">
+            <small>PROFIT FACTOR</small>
+            <strong id="analyticPF">0.00</strong>
+          </article>
+
+          <article class="stat-card">
+            <small>AVERAGE WIN</small>
+            <strong id="analyticAvgWin">₹0</strong>
+          </article>
+
+          <article class="stat-card">
+            <small>AVERAGE LOSS</small>
+            <strong id="analyticAvgLoss">₹0</strong>
+          </article>
+
+          <article class="stat-card">
+            <small>CLOSED TRADES</small>
+            <strong id="analyticClosed">0</strong>
+          </article>
+
+        </div>
+
+
+        <div class="chart-grid">
+
+          <article class="panel">
+
+            <div class="panel-heading">
+              <h3>Daily net P&amp;L</h3>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="dailyChart"></canvas>
+            </div>
+
+          </article>
+
+
+          <article class="panel">
+
+            <div class="panel-heading">
+              <h3>P&amp;L by category</h3>
+            </div>
+
+            <div class="chart-wrap">
+              <canvas id="categoryChart"></canvas>
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <article class="panel">
+
+          <div class="panel-heading">
+            <h3>Review summary</h3>
+          </div>
+
+          <p id="reviewSummary" class="review-text">
+            Add and close trades to build your performance review.
+          </p>
+
+        </article>
+
+      </section>
+
+    </main>
+
+  </div>
+
+
+  <!-- ADD / EDIT TRADE MODAL -->
+  <div id="tradeModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+
+    <div class="modal-backdrop" data-close-modal></div>
+
+    <div class="modal-card">
+
+      <div class="modal-heading">
+
+        <div>
+          <p class="eyebrow">TRADE RECORD</p>
+          <h2 id="modalTitle">Add trade</h2>
+        </div>
+
+        <button id="closeModal" class="icon-button">
+          ✕
+        </button>
+
+      </div>
+
+
+      <form id="tradeForm">
+
+        <input id="recordId" type="hidden">
+        <input id="recordType" type="hidden" value="trade">
+
+
+        <div class="form-grid">
+
+          <label>
+            Category
+            <select id="tradeCategory" required>
+              <option value="Scalping">Scalping</option>
+              <option value="Intraday">Intraday</option>
+              <option value="Swing">Swing</option>
+              <option value="Investment">Investment</option>
+            </select>
+          </label>
+
+
+          <label>
+            Market / instrument type
+            <select id="marketType">
+              <option value="Equity">Equity</option>
+              <option value="Index">Index</option>
+              <option value="Stock Option">Stock Option</option>
+              <option value="Index Option">Index Option</option>
+            </select>
+          </label>
+
+
+          <label class="span-2">
+            Instrument name
+            <input
+              id="instrument"
+              placeholder="e.g. NIFTY, BANKNIFTY, RELIANCE"
+              required
+            >
+          </label>
+
+
+          <label>
+            Side
+            <select id="tradeSide">
+              <option value="BUY">BUY</option>
+              <option value="SELL">SELL</option>
+            </select>
+          </label>
+
+
+          <label>
+            Trade status
+            <select id="tradeStatus">
+              <option value="closed">Closed</option>
+              <option value="open">Open</option>
+            </select>
+          </label>
+
+
+          <!-- OPTION DETAILS -->
+          <div id="optionFields" class="option-fields span-2 hidden">
+
+            <label>
+              Option type
+              <select id="optionType">
+                <option value="CE">CE</option>
+                <option value="PE">PE</option>
+              </select>
+            </label>
+
+            <label>
+              Strike price
+              <input
+                id="strikePrice"
+                type="number"
+                min="0"
+                step="0.05"
+              >
+            </label>
+
+            <label>
+              Expiry date
+              <input id="expiryDate" type="date">
+            </label>
+
+            <label>
+              Lots
+              <input
+                id="lots"
+                type="number"
+                min="1"
+                step="1"
+                value="1"
+              >
+            </label>
+
+            <label>
+              Lot size
+              <input
+                id="lotSize"
+                type="number"
+                min="1"
+                step="1"
+                value="1"
+              >
+            </label>
+
+          </div>
+
+
+          <label>
+            Quantity
+            <input
+              id="quantity"
+              type="number"
+              min="0.000001"
+              step="any"
+              required
+            >
+          </label>
+
+
+          <label>
+            Entry price (₹)
+            <input
+              id="entryPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              required
+            >
+          </label>
+
+
+          <label>
+            Exit price (₹)
+            <input
+              id="exitPrice"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Required when closed"
+            >
+          </label>
+
+
+          <label>
+            Stop loss (₹)
+            <input
+              id="stopLoss"
+              type="number"
+              min="0"
+              step="0.01"
+            >
+          </label>
+
+
+          <label>
+            Target price (₹)
+            <input
+              id="targetPrice"
+              type="number"
+              min="0"
+              step="0.01"
+            >
+          </label>
+
+
+          <label>
+            Break-even (₹)
+            <input
+              id="breakEven"
+              type="number"
+              min="0"
+              step="0.01"
+            >
+          </label>
+
+
+          <label>
+            Entry date &amp; time
+            <input
+              id="entryTime"
+              type="datetime-local"
+              step="1"
+              required
+            >
+          </label>
+
+
+          <label>
+            Exit date &amp; time
+            <input
+              id="exitTime"
+              type="datetime-local"
+              step="1"
+            >
+          </label>
+
+
+          <label>
+            Strategy
+            <input
+              id="strategy"
+              placeholder="e.g. EMA 9/20 + Supertrend"
+            >
+          </label>
+
+
+          <label>
+            Brokerage (₹)
+            <input
+              id="brokerage"
+              type="number"
+              min="0"
+              step="0.01"
+              value="0"
+            >
+          </label>
+
+
+          <label>
+            Other charges (₹)
+            <input
+              id="otherCharges"
+              type="number"
+              min="0"
+              step="0.01"
+              value="0"
+            >
+          </label>
+
+
+          <label class="span-2">
+            Reason for entry
+            <textarea
+              id="entryReason"
+              rows="2"
+              placeholder="Why did you take this trade?"
+            ></textarea>
+          </label>
+
+
+          <label class="span-2">
+            Exit reason
+            <textarea
+              id="exitReason"
+              rows="2"
+              placeholder="Why did you exit?"
+            ></textarea>
+          </label>
+
+
+          <label class="span-2">
+            Psychology / execution notes
+            <textarea
+              id="psychologyNotes"
+              rows="2"
+              placeholder="Emotions, discipline, mistakes, observations…"
+            ></textarea>
+          </label>
+
+        </div>
+
+
+        <div class="pnl-preview">
+
+          <span>Estimated net P&amp;L</span>
+
+          <strong id="pnlPreview">₹0.00</strong>
+
+          <small>
+            BUY: (exit − entry) × quantity.
+            SELL: (entry − exit) × quantity.
+            Charges are deducted.
+          </small>
+
+        </div>
+
+
+        <p id="formMessage" class="form-message"></p>
+
+
+        <div class="modal-actions">
+
+          <button
+            id="cancelTrade"
+            type="button"
+            class="secondary-button"
+          >
+            Cancel
+          </button>
+
+          <button
+            id="saveTradeBtn"
+            type="submit"
+            class="primary-button"
+          >
+            Save trade
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+  <!-- NOTIFICATION -->
+  <div id="toast" class="toast" role="status"></div>
+
+</body>
+</html>
